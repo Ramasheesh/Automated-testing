@@ -130,7 +130,7 @@ export function registerValidationPublicTests(): void {
         dialogs.push(dialog.message());
         await dialog.dismiss();
       };
-      const onPageError = (err: Error) => pageErrors.push(err.message));
+      const onPageError = (err: Error) => pageErrors.push(err.message);
       page.on('dialog', onDialog);
       page.on('pageerror', onPageError);
 

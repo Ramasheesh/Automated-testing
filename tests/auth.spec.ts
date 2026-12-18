@@ -178,6 +178,7 @@ export function registerAuthLoginAndSessionTests(): void {
       await page.goBack();
       await expect(page).toHaveURL(/https:\/\/app\.bainzo\.com\/?$/);
       await dashboardPage.waitForAuthenticatedState();
+      await dashboardPage.waitForAuthenticatedState();
 
       await page.goForward();
       await expect(page).toHaveURL(/https:\/\/app\.bainzo\.com\/virtual-addresses/);
@@ -185,6 +186,7 @@ export function registerAuthLoginAndSessionTests(): void {
 
       await page.goBack();
       await expect(page).toHaveURL(/https:\/\/app\.bainzo\.com\/?$/);
+      await dashboardPage.waitForAuthenticatedState();
 
       await apiObserver.flush();
       expect(apiObserver.getServerErrors(), 'Zero 5xx errors after session reload').toEqual([]);
