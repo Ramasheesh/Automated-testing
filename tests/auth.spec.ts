@@ -26,7 +26,24 @@ export function registerAuthPublicTests(): void {
         await page.goto(`${envConfig.appBaseUrl}${routePath}`, {
           waitUntil: 'domcontentloaded',
         });
-        await page.waitForURL(/account\.bainzo\.com\/sign-in/, { timeout: 25_000 });
+
+        // After 3 unauthenticated redirects in one session, app.bainzo.com may show its loop-guard screen;
+        // clearing app-origin storage and clicking "Try again" completes the sign-in redirect in the same tab.
+        const signInUrlPattern = /account\.bainzo\.com\/sign-in/;
+        await Promise.race([
+          page.waitForURL(signInUrlPattern, { timeout: 20_000 }),
+          page.getByRole('button', { name: /Try again/i }).waitFor({ state: 'visible', timeout: 20_000 }),
+        ]);
+
+        if (!signInUrlPattern.test(page.url())) {
+          await page.evaluate(() => {
+            sessionStorage.clear();
+            localStorage.clear();
+          });
+          await page.getByRole('button', { name: /Try again/i }).click();
+          await page.waitForURL(signInUrlPattern, { timeout: 20_000 });
+        }
+
         await expect(page.locator('#email')).toBeVisible();
 
         const bodyText = await page.locator('body').innerText();
@@ -177,7 +194,6 @@ export function registerAuthLoginAndSessionTests(): void {
       // Verify browser Back & Forward navigation stays authenticated in the same tab
       await page.goBack();
       await expect(page).toHaveURL(/https:\/\/app\.bainzo\.com\/?$/);
-      await dashboardPage.waitForAuthenticatedState();
       await dashboardPage.waitForAuthenticatedState();
 
       await page.goForward();

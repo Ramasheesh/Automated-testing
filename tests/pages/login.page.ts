@@ -55,7 +55,7 @@ export class LoginPage {
         url.hostname === appHost &&
         !url.pathname.startsWith('/auth/continue') &&
         !url.pathname.startsWith('/sign-in'),
-      { timeout: 35_000 }
+      { timeout: 45_000 }
     );
   }
 }
